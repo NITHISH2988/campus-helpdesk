@@ -30,7 +30,6 @@ function Dashboard() {
   const actor = useActor();
   const tickets = useDesk((state) => state.tickets);
   const categories = useDesk((state) => state.categories);
-  const users = useDesk((state) => state.users);
   const notices = useDesk((state) => state.notices);
   const traceSummary = useDesk((state) => state.traceSummary);
   const setListQuery = useDesk((state) => state.setListQuery);

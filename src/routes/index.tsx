@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFrame } from "@/components/site-frame";
 import { StatusBadge } from "@/components/desk-ui";
 import { audiences } from "@/lib/proposal";
-import { formatWhen, labelStatus, useDesk } from "@/lib/desk/model";
+import { labelStatus, useDesk } from "@/lib/desk/model";
 
 export const Route = createFileRoute("/")({
   component: Home,

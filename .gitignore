@@ -6,3 +6,16 @@ node_modules/
 dist/
 coverage/
 .DS_Store
+
+# Build output
+.output/
+.nitro/
+.tanstack/
+
+# App-builder leftovers that are not part of the running app
+.grok/
+AGENTS.md
+attachments/
+screenshots/
+startup.sh
+.node_modules.lock
