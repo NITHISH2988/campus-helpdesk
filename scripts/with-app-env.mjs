@@ -1,20 +1,14 @@
 #!/usr/bin/env node
 /**
- * Run a command with `.grok/app-env.json` merged into its environment.
+ * Run a command with this project's Vite flags merged into its environment.
  *
  * `dev`, `build` and `preview` all route through this wrapper, so the dev
  * server, the built bundle and the preview server can never disagree about
- * `VITE_AUTH_ENABLED` — a divergence that only shows up as a built-output
- * mismatch long after the fact. Anything that starts Vite directly bypasses it.
+ * `VITE_AUTH_ENABLED`. Anything that starts Vite directly bypasses it.
  *
- * Only `VITE_`-prefixed keys are honored: the file is a build flag carrier, not
- * a secret store, and only `VITE_` vars reach the browser anyway. A real
- * `process.env` entry always wins, so an explicit override still works.
- *
- * That precedence also means the file governs this workspace only. A deployed
- * build runs with the provider's project env, where the deployer sets
- * `VITE_AUTH_ENABLED` itself (today unconditionally `"true"`), so the deployed
- * flag is the platform's, not this file's.
+ * Sign-in stays off unless a real `process.env` entry overrides it. An optional
+ * `.grok/app-env.json` may still supply `VITE_` keys when that file is present.
+ * Only `VITE_`-prefixed keys are honored.
  *
  * Vite picks the values up because `loadEnv` prefix-matches entries already in
  * `process.env`, which is why the merge has to happen before Vite starts.
@@ -27,12 +21,14 @@ import { fileURLToPath } from "node:url";
 
 export const APP_ENV_REL_PATH = ".grok/app-env.json";
 
+/** This prototype uses a local role selector, not platform sign-in. */
+export const DEFAULT_APP_ENV = { VITE_AUTH_ENABLED: "false" };
+
 const VITE_PREFIX = "VITE_";
 
 /**
  * Parse an app-env document, keeping only `VITE_`-prefixed string entries.
- * Anything unparseable is an empty environment — a workspace without the file
- * must behave exactly like today (auth on, no overrides).
+ * Anything unparseable is an empty environment.
  */
 export function parseAppEnv(text) {
   let parsed;
@@ -60,9 +56,14 @@ export function readAppEnv(root) {
   }
 }
 
-/** File values under the process environment: an explicit override wins. */
+/** Defaults, then optional file values, then the process environment. */
 export function mergeAppEnv(appEnv, processEnv) {
-  return { ...appEnv, ...processEnv };
+  return { ...DEFAULT_APP_ENV, ...appEnv, ...processEnv };
+}
+
+/** Flags the next `npm run dev` / `build` / `preview` will apply. */
+export function resolvedAppEnv(root, processEnv = process.env) {
+  return mergeAppEnv(readAppEnv(root), processEnv);
 }
 
 /**
@@ -110,7 +111,7 @@ function main(argv) {
     console.error("usage: node scripts/with-app-env.mjs <command> [args…]");
     process.exit(2);
   }
-  const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
+  const env = resolvedAppEnv(projectRoot(), process.env);
   const child = spawn(command, args, { stdio: "inherit", env });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {

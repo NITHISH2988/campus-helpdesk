@@ -404,23 +404,6 @@ function seed(): DeskData {
   };
 }
 
-function ticket(
-  id: number,
-  requesterId: number,
-  assigneeId: number | null,
-  categoryId: number,
-  title: string,
-  description: string,
-  location: string,
-  priority: Priority,
-  status: Status,
-  createdAt: string,
-  updatedAt: string,
-  version: number,
-): Ticket {
-  return { id, requesterId, assigneeId, categoryId, title, description, location, priority, status, createdAt, updatedAt, version };
-}
-
 function h(
   id: number,
   ticketId: number,
